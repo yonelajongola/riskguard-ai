@@ -8,9 +8,11 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system riskguard \
+    && useradd --system --gid riskguard --no-create-home riskguard
 COPY --from=build /app/publish .
-USER $APP_UID
+USER riskguard
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "RiskGuard.API.dll"]
